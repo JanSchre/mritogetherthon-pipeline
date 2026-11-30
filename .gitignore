@@ -1,5 +1,12 @@
 outputs/
+output/
 __pycache__/
 .ipynb_checkpoints/
 *.npy
 *.pt
+
+# the Pulseq hands-on material the environment copies in; our sequence is day1/build_sequence.py
+day1/pulseq/
+# leftovers of earlier TADRED runs (the notebook now works in ~/tadred_work)
+day1/my_bvals.txt
+.backup_day1/
