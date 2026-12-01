@@ -116,6 +116,13 @@ the `NAV` labels, or if the line counters do not match the trajectory.
 The navigators measure φ₁ = −0.077 rad/pixel and φ₀ ≈ 0 in every volume: a pure timing delay gives a
 linear phase only.
 
+**Cross-check with the hands-on's method.** The same two files, exported with the hands-on's
+`preparation/export_koma.jl` and fitted with its b = 0 entropy minimisation (`epi_recon.fit_b0`):
+delay 0.00 µs for flow only and 3.26 µs for the 3 µs file (even–odd phase ≤ 0.002 rad). Our navigator
+slope corresponds to about 3.2 µs: two independent methods, the same delay. (The hands-on's fit needed one
+fix for KomaMRI exports: the exported gradient knot times step back by ~1e-15 s at four block
+boundaries, which `gradient_integral` rejects; `np.maximum.accumulate` on `gx_time_s` removes it.)
+
 ![N/2 ghost from a 3 µs hardware delay, without and with navigator correction](figures/ghost_hwdelay3us.png)
 
 **Pipeline output** (full motion): breathing shifts between volumes, the kicks on volumes 2, 4 and 6

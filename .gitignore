@@ -13,3 +13,7 @@ day1/my_bvals.txt
 day2/simulation/phantom-utils/
 day2/simulation/raw_exports/
 day2/reconstruction/recon_out/
+day2/reconstruction/koma_check/
+# intermediate files of the Day 2 BART notebook
+*.cfl
+*.hdr
