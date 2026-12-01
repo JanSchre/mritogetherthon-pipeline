@@ -10,3 +10,6 @@ day1/pulseq/
 # leftovers of earlier TADRED runs (the notebook now works in ~/tadred_work)
 day1/my_bvals.txt
 .backup_day1/
+day2/simulation/phantom-utils/
+day2/simulation/raw_exports/
+day2/reconstruction/recon_out/
