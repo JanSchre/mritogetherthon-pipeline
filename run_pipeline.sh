@@ -9,7 +9,7 @@ echo "== 1. sequence"
 python day1/build_sequence.py --out "$OUT"          # sequence.seq, bvals, bvecs
 
 echo "== 2. simulation"
-julia --project=/opt/julia/env day2/simulation/simulate.jl \
+julia --threads=auto --project=/opt/julia/env day2/simulation/simulate.jl \
     --seq "$OUT/sequence.seq" --bvals "$OUT/bvals" --out "$OUT/raw.mrd" --motion full
 
 echo "== 3. reconstruction"

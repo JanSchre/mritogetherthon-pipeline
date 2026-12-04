@@ -119,7 +119,7 @@ def _mi_shift(ref, mov):
     return np.array([off[1], off[0]], dtype=float), 1.0
 
 
-def register_volumes(dwi, bvals, mask, max_shift=12.0, min_conf=0.04, slice_idx=None, method='grad-pc'):
+def register_volumes(dwi, bvals, mask, max_shift=12.0, min_conf=0.02, slice_idx=None, method='grad-pc'):
     """In-plane translations (n_vol, 2) in pixels (x, y) that undo the motion, all volumes to the
     b = 0 volume; plus the peak confidences. Uses the central slice (or `slice_idx`) of the series."""
     z = dwi.shape[2] // 2 if slice_idx is None else slice_idx
