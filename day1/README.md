@@ -63,6 +63,8 @@ nominal values. Every volume has 51 ADC events of 140 samples (3 navigators + 48
 
 ![sequence diagram](figures/sequence.png)
 
+![k-space trajectory of one volume: ramp sampling, partial Fourier 6/8, and the three navigator lines at ky = 0](figures/sequence_kspace.png)
+
 ## Why these b-values
 
 Details and plots are in the notebook. In short:
