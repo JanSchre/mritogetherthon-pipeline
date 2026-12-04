@@ -7850,7 +7850,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [44]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
@@ -8382,30 +8382,25 @@ volume 20: b=30, TE=205, background noise 38.9
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>INTERLACE_Check defaults: {'correlationDeviationBaseline': 2.5, 'correlationDeviationGradient': 3.0, 'correlationThresholdBaseline': 0.95, 'correlationThresholdGradient': 0.7702, 'rotationThreshold': 0.5, 'translationThreshold': 4.0}
-dmriprep: finished in 12 s (log: /home/mri/data/zebra-placenta/day4_output/dtiplayground_tuned.log)
-tuned run: 12 flags
+dmriprep: finished in 11 s (log: /home/mri/data/zebra-placenta/day4_output/dtiplayground_tuned.log)
+tuned run: 7 flags
  volume   4 SLICE_Check     5 slice(s) badly correlated: [21, 22, 23, 24, 25]
  volume   7 SLICE_Check     7 slice(s) badly correlated: [21, 22, 23, 24, 25, 26, 27]
  volume  10 SLICE_Check     7 slice(s) badly correlated: [21, 22, 23, 24, 25, 26, 27]
  volume  52 SLICE_Check     2 slice(s) badly correlated: [32, 33]
- volume  53 INTERLACE_Check rotation: odd-even correlation 0.877, rotation 0.57 deg, translation 1.55 mm
  volume  55 SLICE_Check     1 slice(s) badly correlated: [33]
  volume  58 SLICE_Check     14 slice(s) badly correlated: [4, 6, 16, 17, 20, 25, 27, 28, 29, 30, 31, 32, 33, 34]
- volume  60 INTERLACE_Check rotation: odd-even correlation 0.875, rotation 0.84 deg, translation 2.85 mm
- volume  71 INTERLACE_Check rotation: odd-even correlation 0.918, rotation 0.92 deg, translation 3.80 mm
- volume  79 INTERLACE_Check rotation: odd-even correlation 0.881, rotation 0.53 deg, translation 0.66 mm
- volume  89 INTERLACE_Check rotation: odd-even correlation 0.888, rotation 0.61 deg, translation 1.20 mm
  volume  93 INTERLACE_Check rotation/translation: odd-even correlation 0.874, rotation 8.17 deg, translation 14.05 mm
 noisy volumes: []
-dropping: [4, 7, 10, 52, 53, 55, 58, 60, 71, 79, 89, 93]
-found 3 of 4 damaged volumes; 9 intact volume(s) flagged as well
+dropping: [4, 7, 10, 52, 55, 58, 93]
+found 2 of 4 damaged volumes; 5 intact volume(s) flagged as well
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>(3, 9)</pre>
+<pre>(2, 5)</pre>
 </div>
 </div>
 </div>
@@ -8518,7 +8513,7 @@ volume  20  b=    30  TE=205 ms  noise    {'added_sigma': 44.5}
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>mriqc: finished in 457 s (log: /home/mri/data/zebra-placenta/day4_output/mriqc.log)
+<pre>mriqc: finished in 319 s (log: /home/mri/data/zebra-placenta/day4_output/mriqc.log)
 bValuesEstimation  [ 100.  200.  300.  500.  800. 1000.]
 NumberOfShells     6
 summary_fg_n       11147.0
@@ -8577,10 +8572,10 @@ spikes_global      347.72
   mask_nii = threshold_img(fixed_image_nii, 1e-3)
 /usr/local/lib/python3.12/site-packages/nireports/interfaces/reporting/base.py:105: FutureWarning: From release 0.13.0 onwards, this function will, by default, copy the header of the input image to the output. Currently, the header is reset to the default Nifti1Header. To suppress this warning and use the new behavior, set `copy_header=True`.
   mask_nii = threshold_img(fixed_image_nii, 1e-3)
-2026-12-04 14:27:11 |<span class="ansi-yellow-intense-fg"> WARNING  </span>|<span class="ansi-yellow-intense-fg"> mriqc            </span>|<span class="ansi-yellow-intense-fg"> IMPORTANT: Anonymized quality metrics (IQMs) will be submitted to MRIQC's metrics repository. Submission of IQMs can be disabled using the ``--no-sub`` argument. Please visit https://mriqc.readthedocs.io/en/latest/dsa.html to revise MRIQC's Data Sharing Agreement.</span>
-2026-12-04 14:27:11 |<span class="ansi-yellow-fg"> IMPORTANT </span>|<span class="ansi-yellow-fg"> mriqc            </span>|<span class="ansi-yellow-fg"> Participant level finished successfully averaging 00h 07min 35s per subject.</span>
+2026-12-04 14:51:28 |<span class="ansi-yellow-intense-fg"> WARNING  </span>|<span class="ansi-yellow-intense-fg"> mriqc            </span>|<span class="ansi-yellow-intense-fg"> IMPORTANT: Anonymized quality metrics (IQMs) will be submitted to MRIQC's metrics repository. Submission of IQMs can be disabled using the ``--no-sub`` argument. Please visit https://mriqc.readthedocs.io/en/latest/dsa.html to revise MRIQC's Data Sharing Agreement.</span>
+2026-12-04 14:51:28 |<span class="ansi-yellow-fg"> IMPORTANT </span>|<span class="ansi-yellow-fg"> mriqc            </span>|<span class="ansi-yellow-fg"> Participant level finished successfully averaging 00h 05min 18s per subject.</span>
 ----------------------------------------------------------------
-  MRIQC completed (elapsed time 00h 07min 35s).
+  MRIQC completed (elapsed time 00h 05min 18s).
 ----------------------------------------------------------------
 
 
@@ -9586,22 +9581,10 @@ no diffusion map      1926 ml   Dice with yours 0.691   Dice with the reference 
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>files will be written to: /home/mri/data/zebra-placenta/day4_output
 inside the team repository? False
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>
-<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
-<span class="ansi-red-fg">NameError</span>                                 Traceback (most recent call last)
-<span class="ansi-cyan-fg">Cell</span><span class="ansi-cyan-fg"> </span><span class="ansi-green-fg">In[43]</span><span class="ansi-green-fg">, line 3</span>
-<span class="ansi-green-fg">      1</span> print(<span class="ansi-yellow-fg">"files will be written to:"</span>, OUTPUT_DIR)
-<span class="ansi-green-fg">      2</span> print(<span class="ansi-yellow-fg">"inside the team repository?"</span>, os.path.realpath(OUTPUT_DIR).startswith(os.path.realpath(os.path.expanduser(<span class="ansi-yellow-fg">"~/team"</span>))))
-<span class="ansi-green-fg">----&gt; </span><span class="ansi-green-fg">3</span> print(subprocess.run(["git", "-C", os.path.expanduser("~/team"), "status", "--short"],
-<span class="ansi-green-fg">      4</span>                      capture_output=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>, text=<span class="ansi-bold" style="color: rgb(0,135,0)">True</span>).stdout <span class="ansi-bold" style="color: rgb(0,135,0)">or</span> <span class="ansi-yellow-fg">"git: nothing changed"</span>)
+ M day4/qc-segmentation/qc_segmentation_Reb.ipynb
+ M day4/qc-segmentation/qc_segmentation_ZS.ipynb
 
-<span class="ansi-red-fg">NameError</span>: name 'subprocess' is not defined</pre>
+</pre>
 </div>
 </div>
 </div>
@@ -9625,12 +9608,12 @@ inside the team repository? False
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=61">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=61">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [44]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1">#QC findings; what the mask contains; why the mask failed; reproducibility: thresholds; comparison/reference</span>
@@ -9664,6 +9647,40 @@ inside the team repository? False
 <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">metrics</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"written to"</span><span class="p">,</span> <span class="n">OUTPUT_DIR</span><span class="p">)</span>
 </pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>{
+  "n_volumes": 102,
+  "flagged_volumes": "4,7,10,52,55,58,93",
+  "n_flagged_volumes": 7,
+  "placenta_volume_ml": 1016.576,
+  "segmentation_ok": false,
+  "noisy_volumes": "",
+  "tensor_design_rank": 4,
+  "fa_valid": false,
+  "placenta_md_median_mm2_per_s": 0.0035056316992267966,
+  "placenta_t2_ratio_median": 0.5948241949081421,
+  "segmentation_n_pieces_ge_5ml": 1,
+  "segmentation_volume_plausible_150_900ml": false,
+  "segmentation_min_agreement_dice": 0.7749429798970986,
+  "segmentation_stable_ge_0.85": false,
+  "segmentation_thresholds": "{\"s0_frac\": 0.34, \"t2_range\": [0.35, 0.75], \"md_range\": [0.0028, 0.006], \"erode\": 1, \"open_iter\": 1, \"close_iter\": 2}",
+  "ref_volume_ml": 625.344,
+  "ref_dice": 0.38472032742155526,
+  "ref_mean_surface_distance_mm": 10.44195181387733,
+  "ref_hd95_mm": 40.19950248448356
+}
+written to /home/mri/data/zebra-placenta/day4_output
+</pre>
 </div>
 </div>
 </div>

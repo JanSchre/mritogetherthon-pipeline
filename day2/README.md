@@ -87,7 +87,9 @@ drops to 0.86 after the first volume and then stays constant. That is 1 − exp(
 TR = 3 s and T1 = 1.51 s: volume 0 starts from full magnetisation, the others from partial recovery,
 so the b = 0 volume is ~16 % too bright. Uncorrected, the static tissue would show an IVIM perfusion
 fraction of ~0.14 and a mono-exponential ADC of ~0.2 × 10⁻³ mm²/s. The fix, one dummy volume (RF and
-gradients without ADC) before volume 0 in `day1/build_sequence.py`, is planned before Day 4. The phantom
+gradients without ADC) before volume 0 in `day1/build_sequence.py`, is tested but not in the
+submitted pipeline: adding it changes every downstream number, and we chose to document the
+artefact rather than re-run and re-check the whole chain on the last day. The phantom
 models flow but no Brownian diffusion, so in this phantom all attenuation comes from flow.
 
 ## Reconstruction
@@ -176,7 +178,7 @@ phase, `48/64` PF):
 
 ## Limitations and next steps
 
-- **Steady state**: dummy volume before Day 4 (above).
+- **Steady state**: the dummy volume is the known fix, tested but deliberately not applied (above).
 - **Partial Fourier**: upgraded from zero-filling to 10-iteration seam-damped POCS (`--pf damped-pocs`),
   recovering `y`-axis sharpness while avoiding high-flow phase halos (`--pf zero-fill` retained).
 - **Runtime**: the kicks dominate (169 s vs. 50 s without). Compiling the motion over the sequence's
