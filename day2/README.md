@@ -43,7 +43,8 @@ static outer tissue (T1 = 1.51 s). `simulate.jl` downloads the phantom and the h
 
 The whole 21 s sequence is simulated in one run, so every volume sees its own motion state.
 KomaMRI runs on one thread: motion on a spin range fails with several threads in this version
-(JuliaHealth/KomaMRI.jl#980, also forced by the hands-on's `setup.jl`).
+(JuliaHealth/KomaMRI.jl#980, also forced by the hands-on's `setup.jl`). `run_pipeline.sh` starts
+Julia with `--threads=auto`, but KomaMRI still simulates on one thread, as its log reports.
 
 **`raw.mrd`.** One acquisition per ADC readout: 7 volumes × (3 navigators + 48 lines) × 140 samples,
 one coil. KomaMRI fills `idx.repetition` from the sequence's `REP` label and flags the navigators

@@ -17,12 +17,14 @@ python tests/test_stages.py  # three checks against known truth, no Julia needed
 | analysis | 4 | [`day4`](day4) | `adc.nii.gz`, `metrics.json` |
 
 One unattended run in the TogetherThon environment: **exit 0 in 3 min 13 s**, of which the KomaMRI
-simulation is 181 s (94 %). Every number and figure below is from that run.
+simulation is 181 s (94 %); peak memory 4.03 GB (largest single process, via `getrusage`). A second
+run gave identical numbers. Every number and figure below is from that run.
 
 ## How we checked our work
 
-`tests/test_stages.py` runs stages 4 and 5 on a synthetic phantom whose answer we know, and the
-partial-Fourier reconstruction against a fully sampled reference. All three pass:
+`tests/test_stages.py` runs three tests: stages 4 and 5 on a synthetic phantom whose answer we
+know, the partial-Fourier reconstruction against a fully sampled reference, and the 0.55 T QC and
+segmentation module on a synthetic three-echo scan with one planted faulty volume. All three pass:
 
 | Check | Result | Truth |
 |---|---|---|
@@ -31,6 +33,9 @@ partial-Fourier reconstruction against a fully sampled reference. All three pass
 | IVIM `f`, perfused inner region | **0.250** | 0.25 |
 | IVIM `f`, static outer region | **0.002** | 0 |
 | partial Fourier, NRMSE | zero filling 0.074 → **damped POCS 0.047** | – |
+| QC, planted faulty volume | flags **volume 10 only** | volume 10 |
+| tensor design rank, 3 directions | **4**, FA reported invalid | 4 |
+| segmented placenta volume | **67 ml** (test requires Dice > 0.5) | ellipsoid ≈ 87 ml |
 
 We wrote these because the pipeline's own output cannot tell us whether a fit is right — only
 whether it ran.
@@ -129,7 +134,7 @@ rather than fitting it everywhere and believing the result.
 | background noise σ, SNR(b=0) | 0.3742, **39.45** |
 | volumes flagged noisy | **2, 4** |
 | valid tissue voxels | 2 298 / 2 963 (77.6 %) |
-| ADC median (IQR) | **0.703 × 10⁻³ mm²/s** |
+| ADC median (IQR) | **0.703 × 10⁻³ mm²/s** (IQR 0.768 × 10⁻³) |
 | ADC median CRLB SE | 0.090 × 10⁻³ mm²/s (14 %) |
 | IVIM `f` median | 0.161 |
 | voxels surviving the IVIM F-test at FDR 5 % | **0 %** |
@@ -142,7 +147,9 @@ Full method table and the 0.55 T ZEBRA validation: [`day4/README.md`](day4/READM
 
 - **The QC misses one of the three kicks.** Kicks were simulated on volumes 2, 4 and 6; the
   background-noise check flags 2 and 4. Volume 6 is the last one and the highest b, where the signal
-  is weakest and our threshold is relative to the shell median.
+  is weakest and our threshold is relative to the shell median. The raw k-space in section 2 shows
+  the disturbance plainly in volume 6, so the information is in the data — our test is what misses
+  it, not the acquisition.
 - **No voxel survives the IVIM F-test at FDR 5 %.** With 7 b-values and 3 of them kicked, the nested
   test has almost no power. We report it as 0 rather than loosening the threshold until something
   appears.
@@ -178,6 +185,6 @@ Madita Schürmann, Rosario Huaranca.
 
 ## Tooling and AI use
 
-We used **GitHub Copilot** and **Claude Code** for the coding work, refining and refactoring the
-stage scripts, the test suite and the figure code, and for debugging, and for drafting this
-documentation, including the per-day READMEs.
+We used **GitHub Copilot**, **Claude Code** and **Google Gemini** for the coding work, refining and
+refactoring the stage scripts, the test suite and the figure code, and for debugging, and Claude
+Code for drafting this documentation, including the per-day READMEs.
