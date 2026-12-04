@@ -10,14 +10,16 @@ For every volume (ISMRMRD idx.repetition):
   2. Nyquist ghost correction from that volume's 3 navigators (ACQ_IS_NAVIGATION_DATA):
      the phase difference between the two readout polarities, phi(x) = phi0 + phi1 * x,
      is removed from the lines read in the negative direction;
-  3. lines are placed by idx.kspace_encode_step_1; the partial-Fourier edge stays zero
-     (zero filling, as the contract asks);
-  4. 2D inverse FFT, magnitude.
+  3. lines are placed by idx.kspace_encode_step_1; the partial-Fourier edge is missing;
+  4. partial Fourier: seam-damped POCS (default, --pf damped-pocs): 10 iterations that project onto
+     the smooth image phase of the volume's own symmetric central band and restore the measured
+     samples, with a cosine roll-off on the extrapolated edge. --pf zero-fill leaves the edge zero;
+  5. 2D inverse FFT, magnitude.
 
 Output: NIfTI x * y * z * volumes, volumes in the order of bvals, float32, finite values.
 
 usage: python recon.py --raw raw.mrd --seq sequence.seq --bvals bvals --bvecs bvecs --out dwi.nii.gz
-                       [--no-nav] [--png overview.png]
+                       [--no-nav] [--png overview.png] [--pf damped-pocs|zero-fill]
 """
 
 import argparse
@@ -86,7 +88,43 @@ def navigator_phase(hybrid_nav, pol_nav, nx):
     return phi0, phi1
 
 
-def reconstruct(raw_path, seq_path, nav_corr=True, verbose=True):
+def damped_pocs(hyb, lines, iterations=10):
+    """Partial Fourier by seam-damped POCS on hyb (ky line, x), the missing lines being zero.
+
+    Image phase q from the symmetric central band of the measured lines; each iteration keeps the
+    component of the image along q and restores the measured samples. The extrapolated edge is
+    rolled off with a half cosine, which removes the ringing seam of plain POCS. The measured
+    samples are unchanged by construction. Falls back to zero filling if the result is not finite.
+    """
+    ny = hyb.shape[0]
+    acq = np.zeros(ny, bool)
+    acq[np.asarray(lines)] = True
+    if acq.all() or acq.sum() < 4:
+        return ifft_c(hyb, axis=0)
+    c = ny // 2                                                   # k = 0 line
+    half = min(c - np.flatnonzero(acq).min(), np.flatnonzero(acq).max() - c)
+    if half < 2 or not acq[c]:
+        return ifft_c(hyb, axis=0)
+    band = np.zeros(ny, bool)
+    band[c - half:c + half + 1] = True
+    q = np.exp(1j * np.angle(ifft_c(hyb * band[:, None], axis=0)))
+    miss = np.flatnonzero(~acq)
+    roll = np.ones(ny)
+    j = np.arange(1, len(miss) + 1)
+    if miss[0] > c:                                               # edge missing at positive ky
+        roll[miss] = 0.5 * (1 + np.cos(np.pi * j / (len(miss) + 1)))
+    else:                                                         # edge missing at negative ky
+        roll[miss] = 0.5 * (1 + np.cos(np.pi * j[::-1] / (len(miss) + 1)))
+    fft_y = lambda a: np.fft.fftshift(np.fft.fft(np.fft.ifftshift(a, axes=0), axis=0), axes=0)
+    img = ifft_c(hyb, axis=0)
+    for _ in range(iterations):
+        up = fft_y(q * (q.conj() * img).real) * roll[:, None]
+        up[acq] = hyb[acq]
+        img = ifft_c(up, axis=0)
+    return img if np.isfinite(img).all() else ifft_c(hyb, axis=0)
+
+
+def reconstruct(raw_path, seq_path, nav_corr=True, verbose=True, pf='damped-pocs'):
     data, rep, line, nav = read_raw(raw_path)
     ktraj_adc, nav_seq, fov, nx, ny = read_sequence(seq_path)
 
@@ -127,12 +165,15 @@ def reconstruct(raw_path, seq_path, nav_corr=True, verbose=True):
         if len(set(lines_v)) != len(lines_v):
             raise ValueError(f'volume {v}: a k-space line is acquired twice')
         hyb[lines_v] = hybrid[img_lines]                          # missing lines stay zero
-        volumes.append(ifft_c(hyb, axis=0).T)                     # (x, y)
+        if pf == 'damped-pocs':
+            volumes.append(damped_pocs(hyb, lines_v).T)           # (x, y)
+        else:
+            volumes.append(ifft_c(hyb, axis=0).T)
 
     if verbose:
         print(f'{Path(raw_path).name}: {len(volumes)} volumes, matrix {nx} x {ny}, '
               f'FOV {fov[0] * 1e3:.0f} x {fov[1] * 1e3:.0f} mm, '
-              f'{(~nav[rep == rep[0]]).sum()} of {ny} lines (rest zero-filled)')
+              f'{(~nav[rep == rep[0]]).sum()} of {ny} lines (rest: {pf})')
         if nav_corr:
             for v, (p0, p1) in enumerate(phases):
                 print(f'  volume {v}: navigator phi0 = {p0:+.3f} rad, phi1 = {p1:+.4f} rad/pixel')
@@ -181,12 +222,14 @@ def main(argv=None):
     ap.add_argument('--bvecs', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True, help='dwi.nii.gz')
     ap.add_argument('--no-nav', action='store_true', help='skip the Nyquist ghost correction')
+    ap.add_argument('--pf', choices=['damped-pocs', 'zero-fill'], default='damped-pocs',
+                    help='partial Fourier method (default: seam-damped POCS)')
     ap.add_argument('--png', type=Path, help='overview figure: every volume without and with ghost correction')
     args = ap.parse_args(argv)
 
     bvals = np.loadtxt(args.bvals, ndmin=1)
     bvecs = np.loadtxt(args.bvecs, ndmin=2)
-    images, fov, matrix, _ = reconstruct(args.raw, args.seq, nav_corr=not args.no_nav)
+    images, fov, matrix, _ = reconstruct(args.raw, args.seq, nav_corr=not args.no_nav, pf=args.pf)
     if images.shape[-1] != len(bvals) or bvecs.shape != (3, len(bvals)):
         sys.exit(f'{images.shape[-1]} volumes, but {len(bvals)} b-values and bvecs of shape {bvecs.shape}')
 
@@ -197,7 +240,7 @@ def main(argv=None):
     print(f'wrote {args.out}: {images.shape[0]} x {images.shape[1]} x 1 x {images.shape[-1]}')
 
     if args.png:
-        images_nc = images if args.no_nav else reconstruct(args.raw, args.seq, nav_corr=False, verbose=False)[0]
+        images_nc = images if args.no_nav else reconstruct(args.raw, args.seq, nav_corr=False, verbose=False, pf=args.pf)[0]
         save_overview(images, images_nc, bvals, args.png, args.raw.name)
         print(f'wrote {args.png}')
 

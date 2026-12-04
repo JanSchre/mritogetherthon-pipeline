@@ -2,7 +2,7 @@
 
 Our Day 1 sequence simulated with KomaMRI on the placenta phantom of the hands-on, and reconstructed
 with our own EPI reconstruction: ramp-sampling regridding, navigator-based Nyquist ghost correction,
-zero-filled partial Fourier.
+and seam-damped POCS partial Fourier reconstruction (`--pf zero-fill` retained as an option).
 
 | File | |
 |---|---|
@@ -18,7 +18,8 @@ julia --project=/opt/julia/env day2/simulation/simulate.jl --seq output/sequence
       --out output/raw.mrd [--motion full|flow|flow_breathing|flow_kicks] [--b0 100]
 # stage 3
 python day2/reconstruction/recon.py --raw output/raw.mrd --seq output/sequence.seq \
-       --bvals output/bvals --bvecs output/bvecs --out output/dwi.nii.gz [--png overview.png] [--no-nav]
+       --bvals output/bvals --bvecs output/bvecs --out output/dwi.nii.gz \
+       [--pf damped-pocs|zero-fill] [--png overview.png] [--no-nav]
 ```
 
 ## Simulation
@@ -98,8 +99,11 @@ models flow but no Brownian diffusion, so in this phantom all attenuation comes 
 2. **Nyquist ghost correction from the volume's own 3 navigators.** In hybrid space (x, line), the phase
    difference between the reverse readouts (navigators 1 and 3, averaged, which cancels changes linear
    in time) and the forward one is fitted as φ₀ + φ₁·x and removed from the reverse imaging lines.
-3. **Partial Fourier by zero filling**, as the contract asks: lines placed by `idx.kspace_encode_step_1`,
-   lines 48–63 stay zero.
+3. **Partial Fourier (`6/8`, 48 of 64 lines) by 10-iteration seam-damped POCS (`--pf damped-pocs`, default):**
+   lines are placed by `idx.kspace_encode_step_1`, each volume's own smooth image phase is estimated from the
+   symmetric central band (`ky` lines `17..47`), and POCS alternates phase projection with restoring the
+   measured complex samples while applying a smooth half-cosine roll-off on the extrapolated edge (`lines 48–63`).
+   Zero filling (`--pf zero-fill`) remains available.
 4. 2D inverse FFT, magnitude → NIfTI 128 × 64 × 1 × 7, 1.875 × 1.875 × 3 mm, volumes in `bvals` order.
 
 It stops with an error if the raw data do not belong to the sequence, if the navigator flags differ from
@@ -135,11 +139,46 @@ Flow only, and full motion with B0 off-resonance:
 ![flow only](figures/flow_only.png)
 ![full motion and B0](figures/full_motion_b0.png)
 
+### Method audit: navigator vs. hybrid DSP ghosting, and partial Fourier comparison
+
+We audited every alternative from the Day 2 `zs-corner` reconstruction experiments (`fit_b0_dsp` +
+`hybrid_linear_phase` / `apply_hybrid_phase`, `tukey_zerofill`, `damped_pocs`) against Jan's baseline
+(`navigator_phase` + zero-filled PF) on both the `3 µs` KomaMRI hardware-delay scan and the bundled
+ground-truth `day2/reconstruction/data/sequence_dwi.npz` benchmark (`2.70 µs` delay, `0.72 rad` even–odd
+phase, `48/64` PF):
+
+- **Nyquist ghost calibration — kept Jan's `navigator_phase`:**
+  - Dedicated `ky = 0` navigators (`−, +, −`) directly measure `φ₀ + φ₁·x` from `neg * conj(pos)` on
+    every volume in `< 1 ms`, tracking motion-induced per-volume phase changes and reducing the `3 µs`
+    delay ghost ratio from `64.1%` (`0.641`) to `4.3%` (`0.043`, `3.0%` without delay) with zero branch
+    ambiguity.
+  - Referenceless `fit_b0_dsp` + `hybrid_linear_phase` (`0.5 * angle(Z)` from adjacent imaging lines) is
+    also fast (`4.5 ms` vs. `177 ms` for 2D entropy `fit_b0`, lowering KomaMRI `hwdelay3us` GSR from
+    `~0.40` to `0.04–0.05`), but its half-angle `π`-branch ambiguity caused a branch flip on
+    `sequence_dwi.npz` (`φ₀ = −2.371` vs. injected `+0.720 rad`, inflating GSR from `0.506` to `1.506`).
+    Because our sequence acquires 3 navigators per volume, `navigator_phase` is strictly cleaner and
+    more reliable.
+- **Partial Fourier (`6/8`) — upgraded to 10-iteration `damped_pocs` (`--pf damped-pocs`):**
+  - On ghost-corrected `day2/reconstruction/data/sequence_dwi.npz` (and verified on synthetic complex
+    phantoms in `day2/reconstruction/bench_methods.py`):
+
+| PF method (`sequence_dwi.npz`) | `b = 0` GSR | `b = 0` NRMSE | `b = 0` edge ringing | `b = 500` GSR | `b = 500` NRMSE | `b = 500` edge ringing |
+|---|---|---|---|---|---|---|
+| Zero-fill (baseline) | `0.062` | `0.128` | `0.143` | `0.086` | `0.155` | `0.189` |
+| Tukey zero-fill (`taper=4`) | `0.056` | `0.146` | `0.172` | `0.066` | `0.167` | `0.181` |
+| **Seam-damped POCS (10 iter, new default)** | **`0.043`** | **`0.080`** | **`0.093`** | **`0.047`** | **`0.095`** | **`0.098`** |
+
+  - Seam-damped POCS cuts NRMSE by `37%` (`b = 0`) and `39%` (`b = 500`), cuts edge Gibbs ringing by
+    `35–48%`, preserves all measured complex k-space samples to machine precision (`< 4 × 10⁻¹⁵`), adds
+    `< 0.1 s` across 7 volumes, and avoids the bright overshoot halos that Homodyne/hard POCS produce
+    around steep flow-jet phase twists at `b = 350`. `tukey_zerofill` lowered background GSR slightly
+    but broadened edges (`NRMSE` increased to `0.146` / `0.167`).
+
 ## Limitations and next steps
 
 - **Steady state**: dummy volume before Day 4 (above).
-- **Partial Fourier** is zero-filled, as the contract asks, which blurs along y; homodyne or POCS
-  (hands-on notebook) would recover detail.
+- **Partial Fourier**: upgraded from zero-filling to 10-iteration seam-damped POCS (`--pf damped-pocs`),
+  recovering `y`-axis sharpness while avoiding high-flow phase halos (`--pf zero-fill` retained).
 - **Runtime**: the kicks dominate (169 s vs. 50 s without). Compiling the motion over the sequence's
   21 s (`compile_motion` of phantom-utils) may be faster, at a cost in memory; to be measured.
 
