@@ -107,9 +107,10 @@ damaged IVIM curve. A 2-pass gradient-magnitude phase correlation anchored to b 
 ambitious and verifiable: normalised edge maps mean the signal drop at high b does not drag the
 estimate.
 
-**Denoising: non-local means, not MP-PCA.** MP-PCA with our patch geometry reported SNR 179.7
-(rank 70/102) against fit residuals of ~21.9: too few patch voxels for the number of volumes on a
-single slice. Rather than retune the patch, we used NLM, which needs no rank assumption. NLM is scaled by the background
+**Denoising: non-local means, not MP-PCA.** On the 0.55 T scan (102 volumes), MP-PCA with
+5×5×3 patches reported SNR 179.7 (rank 70/102) where the fit residuals say ~21.9: a 75-voxel patch is
+too small for 102 volumes. Our pipeline data has the opposite problem — only 7 volumes, so the
+Marchenko–Pastur fit has 7 eigenvalues to work with. We used NLM, which needs no rank assumption. NLM is scaled by the background
 Rayleigh noise and applied only inside the b = 0 mask, so air stays untouched and Stage 5 can still
 measure the noise itself.
 

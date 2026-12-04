@@ -23,7 +23,7 @@
 | Non-Local Means (`nlm`, `patch_size=3`, `patch_distance=4`, `h = 0.8 * sigma_bg / S_max`) | Chosen (default) | Scaled by background Rayleigh noise (`median(std_bg) / 0.655`) inside the b = 0 mask. Leaves air untouched for Stage 5 QC. Keeps 99.4% edge signal with <0.1% mean-curve bias. `sigma_bg` is the median over all volumes, so the higher background of the b = 0/low-b volumes (EPI ghosts scale with the signal: 39–46 vs. ~29 on the Day 4 ZEBRA scan) does not set `h`. |
 | Chambolle TV (`--denoise tv`) | CLI option | Changed the mean signal curve by 3.8 %, the most of all methods (`ivim_denoise_fit_Reb`): its fixed weight acts relatively more strongly on the weak high-b images, pulling them down and biasing D upwards. It also smooths borders more (95.2% edge retention). |
 | Masked Gaussian (`--denoise masked-gauss`) | CLI option | Blurs internal septa more than NLM; in `ivim_denoise_fit_Reb` it removed anatomy at b = 0. |
-| MP-PCA | Rejected | With our patch geometry it reported SNR 179.7 (rank 70/102) against a true residual SNR of ~21.9: on a single slice the patch holds too few voxels for the number of volumes. We used NLM rather than retune the patch, as NLM needs no rank assumption. |
+| MP-PCA | Rejected | On the 0.55 T scan (`process_data_ZS`, 102 volumes) it reported SNR 179.7 (rank 70/102) against a fit-residual SNR of ~21.9: a 5×5×3 patch (75 voxels) is too small for 102 volumes. On the 7-volume pipeline data the Marchenko–Pastur fit has only 7 eigenvalues. We used NLM, which needs no rank assumption. |
 
 Findings from `ivim_denoise_fit_Reb` (0.55 T placenta slice, 19 b-values):
 
