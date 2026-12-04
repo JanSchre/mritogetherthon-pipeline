@@ -23,7 +23,7 @@
 | Non-Local Means (`nlm`, `patch_size=3`, `patch_distance=4`, `h = 0.8 * sigma_bg / S_max`) | Chosen (default) | Scaled by background Rayleigh noise (`median(std_bg) / 0.655`) inside the b = 0 mask. Leaves air untouched for Stage 5 QC. Keeps 99.4% edge signal with <0.1% mean-curve bias. |
 | Chambolle TV (`--denoise tv`) | CLI option | Smooths borders more (95.2% edge retention). |
 | Masked Gaussian (`--denoise masked-gauss`) | CLI option | Blurs internal septa more than NLM. |
-| MP-PCA | Rejected | Collapsed to the numerical floor on interpolated/few-volume data (SNR 179.7, rank 70/102 vs. true residual SNR ~21.9). |
+| MP-PCA | Rejected | With our patch geometry it reported SNR 179.7 (rank 70/102) against a true residual SNR of ~21.9: on a single slice the patch holds too few voxels for the number of volumes. We used NLM rather than retune the patch, as NLM needs no rank assumption. |
 
 ## Stage 4 Live Run (`./run_pipeline.sh`)
 - Output: `128 x 64 x 1 x 7`, 2,967 mask voxels (`moco = grad-pc`, `denoise = nlm`).

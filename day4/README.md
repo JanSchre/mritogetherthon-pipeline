@@ -10,7 +10,7 @@
 ## Stage 5 Methods: Chosen vs. Rejected (`analyze.py`)
 | Component | Chosen | Rejected / Note |
 |---|---|---|
-| Noise and QC | Background Rayleigh noise (`~binary_dilation(mask, 2)`, `sigma_bg = median(std_bg) / 0.655`, outlier `> 1.5x` median std). | MP-PCA rejected (unphysical ~180 SNR on few-volume/low-noise data). |
+| Noise and QC | Background Rayleigh noise (`~binary_dilation(mask, 2)`, `sigma_bg = median(std_bg) / 0.655`, outlier `> 1.5x` median std). | MP-PCA rejected: with our single-slice patch geometry it reported an unphysical SNR of ~180 (too few patch voxels for the number of volumes). |
 | ADC and SE | Weighted log-linear fit (`mm^2/s`, `NaN` outside mask or bad fits) + analytical CRLB SE. | Unweighted log-linear fit amplifies high-b noise. |
 | IVIM and FDR | Bounded 2-compartment IVIM + AICc weights (`p_ivim.nii.gz`) + nested F-test BH-FDR (`ivim_q.nii.gz`). | Strict at `n = 7` with 3 kicked frames (`frac_ivim_fdr05 = 0.0`). |
 

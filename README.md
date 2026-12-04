@@ -102,8 +102,9 @@ damaged IVIM curve. A 2-pass gradient-magnitude phase correlation anchored to b 
 ambitious and verifiable: normalised edge maps mean the signal drop at high b does not drag the
 estimate.
 
-**Denoising: non-local means, not MP-PCA.** MP-PCA reported SNR 179.7 (rank 70/102) where the fit
-residuals say ~21.9 — it was fitting the interpolation, not the noise. NLM is scaled by the background
+**Denoising: non-local means, not MP-PCA.** MP-PCA with our patch geometry reported SNR 179.7
+(rank 70/102) against fit residuals of ~21.9: too few patch voxels for the number of volumes on a
+single slice. Rather than retune the patch, we used NLM, which needs no rank assumption. NLM is scaled by the background
 Rayleigh noise and applied only inside the b = 0 mask, so air stays untouched and Stage 5 can still
 measure the noise itself.
 
